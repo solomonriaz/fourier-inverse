@@ -1,13 +1,15 @@
 # fourier-inverse
 
-> **Zero-shot resolution-invariant 2D Fourier Neural Operator (FNO) with differentiable wave-physics inverse design and exact PDE solver verification.**
+**A neural network that predicts how waves move, then designs lenses that focus, split and steer them.**
+
+The network learns from a wave simulator. It trains on a 32×32 grid and is then tested on 48×48 and 64×64 grids it never saw. Because it is differentiable, it can also work backward from the wave you want to the lens that makes it. Every design is checked in the original simulator.
+
+To try it, download [`demo/index.html`](demo/index.html) and open it in a browser. You can draw your own lenses.
 
 ![CI](https://github.com/solomonriaz/fourier-inverse/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-39d0d8.svg)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3fb950.svg)
 ![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%2F%20CUDA-f778ba.svg)
-
-`fourier-inverse` trains a continuous **Fourier Neural Operator (FNO-2D)** from scratch on a differentiable 2D variable-velocity scalar wave solver, demonstrates **zero-shot super-resolution** (`32×32 → 48×48 → 64×64`) against a pixel-space `ResCNN-2D` baseline, and then **backpropagates directly through the frozen neural operator** to inverse-design refractive metamaterial lenses—**verifying every discovered device inside the exact ground-truth PDE solver**.
 
 <p align="center">
   <img src="artifacts/wave_inverse_design.gif" alt="Inverse-designed dual beam splitter wave propagation" width="90%" />
