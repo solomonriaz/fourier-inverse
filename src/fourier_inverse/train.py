@@ -189,6 +189,7 @@ def run_experiment_suite(
     cfg = cfg if cfg is not None else ExperimentConfig()
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    torch.manual_seed(cfg.seed)  # the first network is built before train_operator sets the seed
     device = resolve_device(cfg.device)
     solver_cfg = WaveSolverConfig()
 
