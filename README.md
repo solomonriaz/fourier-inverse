@@ -49,7 +49,7 @@ with $E(x, y) = \sqrt{\frac{1}{T - t_0} \int_{t_0}^{T} u(x, y, t)^2 \, dt}$ accu
 
 ## Benchmark Results (Exact Run)
 
-All experiments run deterministically (`seed=42`) on CPU with **240** training fields (`32×32`), **48** validation fields (`32×32`), and **24** held-out fields each at `48×48` and `64×64`. Neither model sees `48×48` or `64×64` data during training.
+All experiments run on CPU with `seed=42`, which gives the same results on every run on the same machine and PyTorch version. They use **240** training fields (`32×32`), **48** validation fields (`32×32`), and **24** held-out fields each at `48×48` and `64×64`. Neither model sees `48×48` or `64×64` data during training.
 
 ### 1. Zero-Shot Super-Resolution (`32×32 → 64×64`)
 
@@ -59,18 +59,18 @@ All experiments run deterministically (`seed=42`) on CPU with **240** training f
 
 | Evaluation Grid | FNO-2D Rel L2 (RMS) | ResCNN-2D Rel L2 (RMS) | FNO-2D Rel L2 (Phase) | ResCNN-2D Rel L2 (Phase) | FNO Speedup vs PDE |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`32×32`** (in-dist) | **9.04%** | 17.66% | **33.00%** | 64.36% | 1.49× |
-| **`48×48`** (zero-shot) | **19.90%** | 32.04% | **69.29%** | 132.97% | 1.42× |
-| **`64×64`** (zero-shot) | **26.51%** | 39.88% | **87.59%** | 154.99% | **2.08×** |
+| **`32×32`** (in-dist) | **9.17%** | 17.93% | **33.72%** | 73.12% | 0.55× |
+| **`48×48`** (zero-shot) | **19.90%** | 30.88% | **69.66%** | 116.32% | 0.79× |
+| **`64×64`** (zero-shot) | **26.35%** | 38.74% | **85.83%** | 126.62% | 1.17× |
 
 ### 2. Spectral Mode Ablation (22 Epochs, `width=24`)
 
 | Fourier Modes ($m$) | Parameters | Train Time (CPU) | `32×32` Rel L2 (RMS) | `48×48` Zero-Shot | `64×64` Zero-Shot |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| `m = 4` | 151,442 | 25.9 s | 12.35% | 21.62% | 27.64% |
-| `m = 8` | 593,810 | 29.2 s | 9.92% | **20.63%** | **26.70%** |
-| `m = 12` | 1,331,090 | 35.0 s | **9.52%** | 20.66% | 27.02% |
-| `m = 16` | 2,363,282 | 44.7 s | 9.69% | 20.79% | 27.24% |
+| `m = 4` | 151,442 | 11.7 s | 12.35% | 21.62% | 27.64% |
+| `m = 8` | 593,810 | 13.2 s | 9.92% | **20.63%** | **26.70%** |
+| `m = 12` | 1,331,090 | 15.1 s | **9.52%** | 20.66% | 27.02% |
+| `m = 16` | 2,363,282 | 18.5 s | 9.69% | 20.79% | 27.24% |
 
 Error drops sharply from `m=4 → m=8` and saturates around `m=12` because smooth refractive scattering lives predominantly in low spatial wavenumbers.
 
@@ -82,12 +82,20 @@ Error drops sharply from `m=4 → m=8` and saturates around `m=12` because smoot
 
 | Device | Optimizer | Steps | Opt Time | Focus Energy Gain | Contrast Gain (vs Uniform) | FNO vs Exact Rel L2 Gap |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Acoustic Focus Lens** | FNO-2D (frozen) | 160 | 3.19 s | **2.34×** | **2.18×** | **8.9%** |
-| **Dual Beam Splitter** | FNO-2D (frozen) | 180 | 3.73 s | 1.31× | **2.42×** | **10.0%** |
-| **Off-Axis Beam Steerer** | FNO-2D (frozen) | 180 | 5.28 s | **2.70×** | **2.84×** | **11.5%** |
-| *Focus Lens (Oracle ceiling)* | *Exact PDE Adjoint* | *60* | *2.44 s* | *2.54×* | *2.30×* | *8.4%* |
+| **Acoustic Focus Lens** | FNO-2D (frozen) | 160 | 0.74 s | 1.99× | 2.15× | 10.9% |
+| **Dual Beam Splitter** | FNO-2D (frozen) | 180 | 0.83 s | 1.33× | 2.33× | 9.0% |
+| **Off-Axis Beam Steerer** | FNO-2D (frozen) | 180 | 0.83 s | 2.35× | 2.96× | 11.9% |
+| *Focus Lens (Oracle ceiling)* | *Exact PDE Adjoint* | *60* | *0.31 s* | *2.54×* | *2.30×* | *8.8%* |
 
-Notice that **FNO-guided inverse design achieves 92% of the exact PDE adjoint oracle's focus energy gain (`2.34×` vs `2.54×`) and 95% of its contrast gain (`2.18×` vs `2.30×`)** while maintaining an `8.9%–11.5%` surrogate-to-physics gap across all three devices.
+For the focus lens, the design made through the network reaches 78% of the energy gain of the design made through the exact solver (1.99× vs 2.54×) and 94% of its contrast gain (2.15× vs 2.30×). The network's prediction is 9.0% to 11.9% away from the solver across the three devices.
+
+The gains depend on how the network was initialised. Over five training seeds (42 to 46, same data):
+
+| Device | Focus Energy Gain | Contrast Gain |
+| :--- | :---: | :---: |
+| Acoustic Focus Lens | 1.99× to 2.29× | 2.05× to 2.22× |
+| Dual Beam Splitter | 1.26× to 1.57× | 2.33× to 2.42× |
+| Off-Axis Beam Steerer | 2.22× to 2.68× | 2.84× to 3.28× |
 
 ---
 
@@ -131,7 +139,7 @@ fourier-inverse/
 
 - **Parameter parity**: `FNO2d` (`width=24, modes=10`, 925,586 params) carries more parameters than `ResCNN2d` (74,946 params) due to dense complex mode tensors; future work can add TensorLy / Tucker factorized spectral convolutions (TFNO).
 - **Phase channel fidelity**: The final-step oscillatory phase snapshot $u(x,y,T)$ accumulates dispersion drift faster than the smoother RMS envelope $E(x,y)$ when stepping zero-shot to `64×64`. Adding a multi-scale physics-informed Helmholtz residual loss and training across mixed coarse/medium grids (`32×32` + `40×40`) will tighten zero-shot phase error.
-- **CPU speedup crossover**: At `32×32–64×64` on CPU, our vectorized PyTorch leapfrog solver is already fast, so FNO shows a modest `1.5×–2.1×` inference speedup here; larger `128×128+` / 3D domains and GPU execution widen that gap to orders of magnitude.
+- **Speed on a CPU**: The solver is already fast on these small grids. On one CPU thread the network is slower than the solver at `32×32` and `48×48`, and only about 1.2× faster at `64×64`. Larger grids and GPUs were not measured.
 
 ## License
 

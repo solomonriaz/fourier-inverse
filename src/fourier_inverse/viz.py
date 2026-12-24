@@ -462,7 +462,7 @@ const srBody = document.querySelector("#srTable tbody");
 Object.keys(DATA.fno_zero_shot).sort((a, b) => Number(a) - Number(b)).forEach(res => {{
   const f = DATA.fno_zero_shot[res], c = DATA.cnn_zero_shot[res];
   const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${{res}}&times;${{res}}</td><td style="color:var(--cyan)">${{(f.rel_l2_rms*100).toFixed(2)}}%</td><td style="color:var(--coral)">${{(c.rel_l2_rms*100).toFixed(2)}}%</td><td>${{f.speedup.toFixed(0)}}&times;</td>`;
+  tr.innerHTML = `<td>${{res}}&times;${{res}}</td><td style="color:var(--cyan)">${{(f.rel_l2_rms*100).toFixed(2)}}%</td><td style="color:var(--coral)">${{(c.rel_l2_rms*100).toFixed(2)}}%</td><td>${{f.speedup.toFixed(2)}}&times;</td>`;
   srBody.appendChild(tr);
 }});
 const mBody = document.querySelector("#modeTable tbody");
