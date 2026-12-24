@@ -12,6 +12,7 @@ from fourier_inverse.solver import (
     make_grf_media,
     simulate_wave,
 )
+from fourier_inverse.train import ExperimentConfig, run_experiment_suite
 
 
 def test_spectral_conv_resolution_invariance() -> None:
@@ -62,3 +63,14 @@ def test_grf_media_respects_bounds() -> None:
     assert c.shape == (6, 32, 32)
     assert c.min().item() >= cfg.c_min - 1e-6
     assert c.max().item() <= cfg.c_max + 1e-6
+
+
+def test_same_seed_gives_the_same_results(tmp_path) -> None:
+    cfg = ExperimentConfig(
+        train_res=16, eval_resolutions=(16,), n_train=4, n_val=2, width=4, modes=4, n_layers=1, epochs=1, device="cpu"
+    )
+    runs = []
+    for i in range(2):
+        report = run_experiment_suite(cfg, tmp_path / str(i))
+        runs.append([report[k]["16"]["rel_l2_rms"] for k in ("fno_zero_shot", "cnn_zero_shot")])
+    assert runs[0] == runs[1]
