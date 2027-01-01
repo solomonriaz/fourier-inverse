@@ -22,7 +22,7 @@ To try it, download [`demo/index.html`](demo/index.html) and open it in a browse
 - **Differentiable 2D Wave Solver** ([`solver.py`](src/fourier_inverse/solver.py)): Pure-PyTorch leapfrog integrator for the heterogeneous scalar wave equation with a 9-point isotropic Laplacian stencil (low numerical dispersion), quadratic sponge absorbing boundaries, and CFL-scaled time stepping across arbitrary resolutions.
 - **From-Scratch FNO-2D** ([`fno.py`](src/fourier_inverse/fno.py)): Custom complex-mode [`SpectralConv2d`](src/fourier_inverse/fno.py) layers operating strictly on the lowest truncated Fourier modes with `GroupNorm` residual blocks and physical-unit output scaling (`_ScaledOperator`).
 - **Differentiable Inverse Design** ([`inverse.py`](src/fourier_inverse/inverse.py)): Optimizes bounded refractive wave-speed slabs $c(x, y) \in [0.55, 1.45]$ with total-variation (TV) smoothness regularization to synthesize three iconic devices (**Focus Lens**, **Dual Beam Splitter**, **Off-Axis Beam Steerer**), verified against uniform media and the exact solver.
-- **Zero-Dependency Interactive Sandbox** ([`demo/index.html`](demo/index.html)): Live browser 2D wave-optics simulator preloaded with the **real inverse-designed refractive fields** exported from PyTorch—plus interactive fast/slow/erase brushes and frequency control so you can sculpt your own lenses in real time.
+- **Zero-Dependency Interactive Sandbox** ([`demo/index.html`](demo/index.html)): Live browser 2D wave-optics simulator preloaded with the **real inverse-designed refractive fields** exported from PyTorch, plus interactive fast/slow/erase brushes and frequency control so you can sculpt your own lenses in real time.
 
 ---
 
